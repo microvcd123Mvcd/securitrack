@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00d4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SecuriTrack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SecuriTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root {
+  --bg: #080c14;
+  --s1: #0f1622;
+  --s2: #16202e;
+  --s3: #1d2d40;
+  --border: #1e3048;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --green: #00e676;
+  --orange: #ffb300;
+  --red: #ff4f4f;
+  --purple: #a78bfa;
+  --text: #dde6f0;
+  --muted: #5a7080;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scanline texture */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── HEADER ─────────────────────────────────────── */
+.app-header {
+  background: linear-gradient(180deg, #0d1825 0%, #0a1320 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 2px 20px rgba(0,212,255,0.08);
+}
+
+.app-header::after {
+  content:'';
+  position:absolute;
+  bottom:0; left:0; right:0;
+  height:2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.logo { display:flex; align-items:center; gap:0.6rem; }
+.logo-cam {
+  width:36px; height:36px;
+  background: linear-gradient(135deg, #00d4ff22, #00d4ff44);
+  border: 1px solid var(--accent);
+  border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem;
+  box-shadow: 0 0 12px rgba(0,212,255,0.25);
+}
+.logo-name { font-size:1rem; font-weight:900; color:#fff; }
+.logo-ver { font-size:0.6rem; color:var(--accent); letter-spacing:2px; }
+
+.header-date {
+  font-family:'JetBrains Mono', monospace;
+  font-size:0.68rem;
+  color:var(--muted);
+  text-align:left;
+}
+
+/* ── SCROLL AREA ─────────────────────────────────── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── BOTTOM NAV ──────────────────────────────────── */
+.bottom-nav {
+  display: flex;
+  background: var(--s1);
+  border-top: 1px solid var(--border);
+  padding-bottom: calc(0.5rem + var(--safe-bottom));
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.65rem 0.5rem 0.5rem;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-btn .nav-icon { font-size: 1.2rem; line-height: 1; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 6px var(--accent)); }
+
+/* ── PAGES ───────────────────────────────────────── */
+.page { display: none; padding: 1rem; }
+.page.active { display: block; }
+
+/* ── CARDS ───────────────────────────────────────── */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem;
+  margin-bottom: 0.85rem;
+}
+
+/* ── STATS GRID ──────────────────────────────────── */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.85rem; }
+
+.stat {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 0.75rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:2px;
+  background: var(--c, var(--accent));
+}
+
+.stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--c, var(--accent));
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+.stat-lbl { font-size: 0.66rem; color: var(--muted); font-weight: 700; }
+
+/* ── FORM ─────────────────────────────────────────── */
+.f-label {
+  display:block;
+  font-size:0.72rem;
+  font-weight:800;
+  color: var(--accent);
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  margin-bottom:0.35rem;
+}
+
+.f-input, .f-select, .f-textarea {
+  width:100%;
+  background:#080e18;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:0.7rem 0.85rem;
+  color:var(--text);
+  font-family:'Cairo', sans-serif;
+  font-size:0.88rem;
+  outline:none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance:none;
+  margin-bottom:0.85rem;
+}
+
+.f-input:focus, .f-select:focus, .f-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+}
+
+.f-textarea { resize:vertical; min-height:75px; }
+.f-select option { background:#080e18; }
+
+.f-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+
+/* Client selector */
+.client-selector {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+.client-selector .f-select { margin-bottom: 0; flex: 1; }
+
+.new-client-wrap { display:none; }
+.new-client-wrap.show { display:block; }
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:0.4rem;
+  padding:0.75rem 1.2rem;
+  border-radius:9px;
+  font-family:'Cairo', sans-serif;
+  font-weight:800;
+  font-size:0.88rem;
+  cursor:pointer;
+  border:none;
+  transition: all 0.18s;
+}
+
+.btn-full { width:100%; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color:#000;
+  box-shadow: 0 3px 15px rgba(0,212,255,0.3);
+}
+.btn-primary:active { transform:scale(0.97); box-shadow:none; }
+
+.btn-ghost {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.btn-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.72rem;
+  border-radius: 7px;
+}
+
+.btn-danger-sm {
+  background: rgba(255,79,79,0.12);
+  border: 1px solid rgba(255,79,79,0.3);
+  color: var(--red);
+}
+
+.btn-edit-sm {
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.25);
+  color: var(--accent);
+}
+
+/* ── BADGES ──────────────────────────────────────── */
+.badge {
+  display:inline-flex; align-items:center;
+  padding:0.2rem 0.55rem;
+  border-radius:20px;
+  font-size:0.66rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+.b-done   { background:rgba(0,230,118,0.12); color:var(--green); border:1px solid rgba(0,230,118,0.25); }
+.b-prog   { background:rgba(255,179,0,0.12); color:var(--orange); border:1px solid rgba(255,179,0,0.25); }
+.b-delay  { background:rgba(255,79,79,0.12); color:var(--red); border:1px solid rgba(255,79,79,0.25); }
+
+/* ── CLIENT CARD ─────────────────────────────────── */
+.client-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 0.85rem;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.client-card:hover { border-color: rgba(0,212,255,0.2); }
+
+.client-card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.9rem 1rem;
+  cursor: pointer;
+  background: var(--s2);
+  gap: 0.5rem;
+}
+
+.client-name { font-weight:800; font-size:0.9rem; color:#fff; flex:1; }
+
+.client-meta {
+  display:flex; align-items:center; gap:0.6rem;
+  flex-shrink:0;
+}
+
+.client-total {
+  font-family:'JetBrains Mono', monospace;
+  font-weight:700;
+  font-size:0.82rem;
+  color:var(--green);
+}
+
+.client-ops-count {
+  font-size:0.65rem;
+  color:var(--muted);
+  background: var(--s3);
+  border-radius:20px;
+  padding:0.15rem 0.5rem;
+}
+
+.chevron { color:var(--muted); font-size:0.8rem; transition:transform 0.2s; }
+.client-card.open .chevron { transform:rotate(90deg); }
+
+/* Sub-operations */
+.sub-ops { display:none; border-top:1px solid var(--border); }
+.client-card.open .sub-ops { display:block; }
+
+.sub-op {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:flex-start; gap:0.5rem;
+}
+.sub-op:last-child { border-bottom:none; }
+
+.sub-op-line { width:2px; background:var(--border); border-radius:2px; flex-shrink:0; align-self:stretch; }
+.client-card.open .sub-op:first-child .sub-op-line { background: linear-gradient(to bottom, var(--accent), var(--border)); }
+
+.sub-op-body { flex:1; min-width:0; }
+
+.sub-op-top { display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.3rem; }
+.sub-op-loc { font-weight:700; font-size:0.82rem; color:var(--text); }
+.sub-op-date { font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--accent); white-space:nowrap; }
+
+.sub-op-detail { font-size:0.75rem; color:var(--muted); margin-bottom:0.35rem; line-height:1.45; }
+
+.sub-op-footer { display:flex; align-items:center; justify-content:space-between; gap:0.4rem; }
+.sub-op-amount { font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--green); font-weight:700; }
+.sub-op-actions { display:flex; gap:0.3rem; }
+
+/* ── SEARCH BAR ──────────────────────────────────── */
+.search-wrap { display:flex; gap:0.5rem; margin-bottom:0.75rem; }
+.search-wrap .f-input { margin-bottom:0; flex:1; }
+.search-wrap .f-select { margin-bottom:0; width:auto; padding-left:0.4rem; padding-right:0.4rem; }
+
+/* ── EMPTY STATE ─────────────────────────────────── */
+.empty { text-align:center; padding:2.5rem 1rem; color:var(--muted); }
+.empty .ico { font-size:2.5rem; margin-bottom:0.6rem; }
+
+/* ── INSTALL BANNER ──────────────────────────────── */
+#install-banner {
+  display:none;
+  background: linear-gradient(135deg, #0d2033, #0a1a28);
+  border: 1px solid var(--accent);
+  border-radius:12px;
+  padding:0.9rem 1rem;
+  margin-bottom:0.85rem;
+  position:relative;
+}
+#install-banner.show { display:flex; align-items:center; gap:0.75rem; }
+.install-icon { font-size:1.5rem; flex-shrink:0; }
+.install-text { flex:1; }
+.install-title { font-weight:800; font-size:0.85rem; color:#fff; margin-bottom:0.15rem; }
+.install-sub { font-size:0.72rem; color:var(--muted); }
+.install-close { color:var(--muted); background:none; border:none; font-size:1rem; cursor:pointer; flex-shrink:0; }
+
+/* ── TOAST ───────────────────────────────────────── */
+.toast {
+  position:fixed;
+  bottom:calc(4.5rem + var(--safe-bottom));
+  left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--s2);
+  border:1px solid var(--accent);
+  color:var(--accent);
+  padding:0.6rem 1.2rem;
+  border-radius:30px;
+  font-weight:800;
+  font-size:0.8rem;
+  z-index:999;
+  white-space:nowrap;
+  transition:transform 0.25s ease;
+  box-shadow: 0 4px 20px rgba(0,212,255,0.2);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.75); z-index:200;
+  align-items:flex-end; justify-content:center;
+}
+.overlay.open { display:flex; }
+
+.modal {
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:20px 20px 0 0;
+  padding:1.25rem 1rem calc(1.25rem + var(--safe-bottom));
+  width:100%; max-width:580px;
+  max-height:88vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.modal-title { font-size:0.95rem; font-weight:900; color:var(--accent); margin-bottom:1rem; }
+.modal-actions { display:flex; gap:0.5rem; margin-top:0.75rem; }
+.modal-actions .btn { flex:1; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="app-header">
+  <div class="logo">
+    <div class="logo-cam">📹</div>
+    <div>
+      <div class="logo-name">SecuriTrack</div>
+      <div class="logo-ver">PRO · PWA</div>
+    </div>
+  </div>
+  <div class="header-date" id="hdr-date"></div>
+</div>
+
+<!-- Scroll Area -->
+<div class="scroll-area" id="scroll-area">
+
+  <!-- PAGE: Dashboard -->
+  <div class="page active" id="page-home">
+
+    <!-- Install Banner -->
+    <div id="install-banner">
+      <div class="install-icon">📲</div>
+      <div class="install-text">
+        <div class="install-title">ثبّت التطبيق على هاتفك</div>
+        <div class="install-sub">وصول سريع بلمسة واحدة، يعمل بدون إنترنت</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="install-btn">تثبيت</button>
+      <button class="install-close" onclick="dismissBanner()">✕</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat" style="--c:var(--accent)">
+        <div class="stat-val" id="s-clients">0</div>
+        <div class="stat-lbl">العملاء</div>
+      </div>
+      <div class="stat" style="--c:var(--green)">
+        <div class="stat-val" id="s-revenue">0</div>
+        <div class="stat-lbl">إجمالي الإيرادات (دت)</div>
+      </div>
+      <div class="stat" style="--c:var(--orange)">
+        <div class="stat-val" id="s-ops">0</div>
+        <div class="stat-lbl">عمليات إجمالية</div>
+      </div>
+      <div class="stat" style="--c:var(--purple)">
+        <div class="stat-val" id="s-pending">0</div>
+        <div class="stat-lbl">قيد التنفيذ</div>
+      </div>
+    </div>
+
+    <!-- Recent -->
+    <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin-bottom:0.6rem">
+      ● آخر العمليات
+    </div>
+    <div id="recent-list"></div>
+  </div>
+
+  <!-- PAGE: Add Operation -->
+  <div class="page" id="page-add">
+    <div class="card">
+      <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin-bottom:0.9rem">📝 تسجيل عملية جديدة</div>
+
+      <!-- Client select -->
+      <label class="f-label">👤 العميل</label>
+      <div class="client-selector">
+        <select class="f-select" id="f-client-sel" onchange="onClientChange()">
+          <option value="">-- اختر عميلاً --</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="toggleNewClient()">➕</button>
+      </div>
+
+      <div class="new-client-wrap" id="new-client-wrap">
+        <label class="f-label">اسم العميل الجديد</label>
+        <input type="text" class="f-input" id="f-new-client" placeholder="أدخل اسم العميل الجديد...">
+      </div>
+
+      <label class="f-label">📍 مكان العملية</label>
+      <input type="text" class="f-input" id="f-loc" placeholder="مثال: المستودع الرئيسي / المصنع الثاني">
+
+      <label class="f-label">🔧 نوع العمل والمعدات</label>
+      <textarea class="f-textarea" id="f-details" placeholder="مثال: P 4 caméra + câble + armoire NVR + installation complète"></textarea>
+
+      <div class="f-row">
+        <div>
+          <label class="f-label">💵 المبلغ (دت)</label>
+          <input type="number" class="f-input" id="f-amount" placeholder="0" min="0">
+        </div>
+        <div>
+          <label class="f-label">📅 التاريخ</label>
+          <input type="date" class="f-input" id="f-date">
+        </div>
+      </div>
+
+      <label class="f-label">📌 الحالة</label>
+      <select class="f-select" id="f-status">
+        <option value="done">✅ تمت</option>
+        <option value="progress">🔄 قيد التنفيذ</option>
+        <option value="delayed">⏸ مؤجلة</option>
+      </select>
+
+      <label class="f-label">📝 ملاحظات</label>
+      <input type="text" class="f-input" id="f-notes" placeholder="أي ملاحظات إضافية...">
+
+      <button class="btn btn-primary btn-full" onclick="saveOp()">💾 حفظ العملية</button>
+    </div>
+  </div>
+
+  <!-- PAGE: Clients -->
+  <div class="page" id="page-clients">
+    <div class="search-wrap">
+      <input type="text" class="f-input" id="cl-search" placeholder="🔍 بحث بالعميل..." oninput="renderClients()">
+      <select class="f-select" id="cl-sort" onchange="renderClients()">
+        <option value="name">أ-ي</option>
+        <option value="revenue">الأعلى إيراداً</option>
+        <option value="ops">الأكثر عمليات</option>
+      </select>
+    </div>
+    <div id="clients-list"></div>
+  </div>
+
+  <!-- PAGE: Settings -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:0.75rem;color:var(--accent)">⚙️ الإعدادات</div>
+
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem">إدارة العملاء</div>
+      <div id="client-manager" style="margin-bottom:1rem"></div>
+
+      <label class="f-label">إضافة عميل يدوياً</label>
+      <div style="display:flex;gap:0.5rem;margin-bottom:1rem">
+        <input type="text" class="f-input" id="manual-client" placeholder="اسم العميل..." style="margin-bottom:0;flex:1">
+        <button class="btn btn-primary btn-sm" onclick="addManualClient()">إضافة</button>
+      </div>
+
+      <hr style="border-color:var(--border);margin-bottom:1rem">
+
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">تصدير / استيراد</div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="exportJSON()">📦 نسخ احتياطي JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📊 تصدير CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file').click()">📥 استيراد JSON</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(this)">
+
+      <hr style="border-color:var(--border);margin:1rem 0">
+
+      <button class="btn btn-sm btn-danger-sm btn-full" onclick="clearAll()" style="width:100%">🗑 حذف جميع البيانات</button>
+    </div>
+  </div>
+
+</div><!-- end scroll-area -->
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="goPage('home',this)">
+    <span class="nav-icon">📊</span>
+    <span>الرئيسية</span>
+  </button>
+  <button class="nav-btn" onclick="goPage('add',this)">
+    <span class="nav-icon">➕</span>
+    <span>إضافة</span>
+  </button>
+  <button class="nav-btn" onclick="goPage('clients',this)">
+    <span class="nav-icon">👥</span>
+    <span>العملاء</span>
+  </button>
+  <button class="nav-btn" onclick="goPage('settings',this)">
+    <span class="nav-icon">⚙️</span>
+    <span>الإعدادات</span>
+  </button>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <div class="modal-title">✏️ تعديل العملية</div>
+
+    <label class="f-label">📍 مكان العملية</label>
+    <input type="text" class="f-input" id="e-loc">
+
+    <label class="f-label">🔧 التفاصيل والمعدات</label>
+    <textarea class="f-textarea" id="e-details"></textarea>
+
+    <div class="f-row">
+      <div>
+        <label class="f-label">💵 المبلغ (دت)</label>
+        <input type="number" class="f-input" id="e-amount" min="0">
+      </div>
+      <div>
+        <label class="f-label">📅 التاريخ</label>
+        <input type="date" class="f-input" id="e-date">
+      </div>
+    </div>
+
+    <label class="f-label">📌 الحالة</label>
+    <select class="f-select" id="e-status">
+      <option value="done">✅ تمت</option>
+      <option value="progress">🔄 قيد التنفيذ</option>
+      <option value="delayed">⏸ مؤجلة</option>
+    </select>
+
+    <label class="f-label">📝 ملاحظات</label>
+    <input type="text" class="f-input" id="e-notes">
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEdit()">إلغاء</button>
+      <button class="btn btn-primary" onclick="updateOp()">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────
+// DATA LAYER
+// ─────────────────────────────────────────────────
+const DB = {
+  KEY_OPS: 'st_ops_v2',
+  KEY_CLIENTS: 'st_clients_v2',
+
+  getOps() { return JSON.parse(localStorage.getItem(this.KEY_OPS) || '[]'); },
+  saveOps(ops) { localStorage.setItem(this.KEY_OPS, JSON.stringify(ops)); },
+
+  getClients() { return JSON.parse(localStorage.getItem(this.KEY_CLIENTS) || '[]'); },
+  saveClients(c) { localStorage.setItem(this.KEY_CLIENTS, JSON.stringify(c)); },
+
+  addClient(name) {
+    const clients = this.getClients();
+    if (!clients.find(c => c.name === name)) {
+      clients.push({ id: uid(), name });
+      this.saveClients(clients);
+    }
+  },
+
+  removeClient(id) {
+    const clients = this.getClients().filter(c => c.id !== id);
+    this.saveClients(clients);
+  }
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+// Seed demo data
+(function seed() {
+  if (DB.getOps().length > 0) return;
+  const clients = [
+    { id: uid(), name: 'مؤسسة مجدي نويرة' },
+    { id: uid(), name: 'Garage Bkalta' },
+    { id: uid(), name: 'Usine Anoir' },
+    { id: uid(), name: 'Dépôt Valpin' },
+  ];
+  DB.saveClients(clients);
+
+  const ops = [
+    { id:uid(), clientName:'Garage Bkalta', loc:'المدخل الرئيسي', details:'P 3 caméra + Fil', amount:0, date:'2025-04-15', status:'progress', notes:'' },
+    { id:uid(), clientName:'Dépôt Valpin', loc:'المستودع', details:'P 4 caméra + câble + armoire NVR', amount:120, date:'2025-04-16', status:'done', notes:'' },
+    { id:uid(), clientName:'Usine Anoir', loc:'الباب الخلفي', details:'P 4 caméra', amount:50, date:'2025-04-20', status:'done', notes:'' },
+    { id:uid(), clientName:'مؤسسة مجدي نويرة', loc:'الطابق الأول', details:'P 6 caméra HD + NVR 8 canaux', amount:300, date:'2025-04-22', status:'done', notes:'مدفوع كامل' },
+    { id:uid(), clientName:'مؤسسة مجدي نويرة', loc:'الطابق الثاني', details:'P 4 caméra + câble + config réseau', amount:150, date:'2025-04-29', status:'progress', notes:'باقي الأسلاك' },
+  ];
+  DB.saveOps(ops);
+})();
+
+// ─────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scroll-area').scrollTop = 0;
+
+  if (name === 'home') renderHome();
+  if (name === 'add') { populateClientSelect(); resetForm(); }
+  if (name === 'clients') renderClients();
+  if (name === 'settings') renderClientManager();
+
+  // handle hash for shortcuts
+  history.pushState({}, '', '#' + name);
+}
+
+// Handle hash on load
+window.addEventListener('load', () => {
+  const hash = location.hash.replace('#','');
+  if (hash === 'add') {
+    document.querySelector('.nav-btn:nth-child(2)').click();
+  }
+});
+
+// ─────────────────────────────────────────────────
+// HEADER DATE
+// ─────────────────────────────────────────────────
+(function() {
+  const d = new Date();
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  document.getElementById('hdr-date').innerHTML =
+    `${days[d.getDay()]}<br>${d.toLocaleDateString('ar-TN')}`;
+})();
+
+// ─────────────────────────────────────────────────
+// HOME / DASHBOARD
+// ─────────────────────────────────────────────────
+function renderHome() {
+  const ops = DB.getOps();
+  const clients = DB.getClients();
+
+  document.getElementById('s-clients').textContent = clients.length;
+  document.getElementById('s-ops').textContent = ops.length;
+  document.getElementById('s-revenue').textContent = ops.reduce((s,o) => s + o.amount, 0).toFixed(0);
+  document.getElementById('s-pending').textContent = ops.filter(o => o.status === 'progress').length;
+
+  const recent = [...ops].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6);
+  const el = document.getElementById('recent-list');
+
+  if (!recent.length) {
+    el.innerHTML = `<div class="empty"><div class="ico">📭</div><div>لا توجد عمليات بعد</div></div>`;
+    return;
+  }
+
+  el.innerHTML = recent.map(op => `
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:0.85rem;margin-bottom:0.6rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem">
+        <span style="font-weight:800;font-size:0.82rem;color:#fff">${esc(op.clientName)}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--accent)">${fmt(op.date)}</span>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem">${esc(op.loc)} · ${esc(op.details)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        ${badgeHTML(op.status)}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--green)">${op.amount > 0 ? op.amount.toFixed(0)+' دت' : '—'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────────
+// ADD OPERATION
+// ─────────────────────────────────────────────────
+function populateClientSelect() {
+  const sel = document.getElementById('f-client-sel');
+  const clients = DB.getClients();
+  sel.innerHTML = '<option value="">-- اختر عميلاً --</option>' +
+    clients.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('') +
+    '<option value="__new__">➕ عميل جديد...</option>';
+}
+
+function onClientChange() {
+  const val = document.getElementById('f-client-sel').value;
+  document.getElementById('new-client-wrap').classList.toggle('show', val === '__new__');
+}
+
+let showingNew = false;
+function toggleNewClient() {
+  showingNew = !showingNew;
+  document.getElementById('new-client-wrap').classList.toggle('show', showingNew);
+  if (showingNew) document.getElementById('f-new-client').focus();
+}
+
+function resetForm() {
+  document.getElementById('f-client-sel').value = '';
+  document.getElementById('f-new-client').value = '';
+  document.getElementById('f-loc').value = '';
+  document.getElementById('f-details').value = '';
+  document.getElementById('f-amount').value = '';
+  document.getElementById('f-status').value = 'done';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('new-client-wrap').classList.remove('show');
+  showingNew = false;
+}
+
+function saveOp() {
+  let clientName = document.getElementById('f-client-sel').value;
+  const newClient = document.getElementById('f-new-client').value.trim();
+
+  if (clientName === '__new__' || (showingNew && newClient)) {
+    if (!newClient) { showToast('⚠️ أدخل اسم العميل الجديد'); return; }
+    clientName = newClient;
+    DB.addClient(clientName);
+  }
+
+  if (!clientName) { showToast('⚠️ اختر عميلاً أو أضف جديداً'); return; }
+
+  const loc = document.getElementById('f-loc').value.trim();
+  const date = document.getElementById('f-date').value;
+  if (!date) { showToast('⚠️ أدخل التاريخ'); return; }
+
+  const op = {
+    id: uid(),
+    clientName,
+    loc: loc || '—',
+    details: document.getElementById('f-details').value.trim(),
+    amount: parseFloat(document.getElementById('f-amount').value) || 0,
+    date,
+    status: document.getElementById('f-status').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    created: Date.now()
+  };
+
+  const ops = DB.getOps();
+  ops.unshift(op);
+  DB.saveOps(ops);
+
+  showToast('✅ تم حفظ العملية!');
+  resetForm();
+  populateClientSelect();
+  renderHome();
+}
+
+// ─────────────────────────────────────────────────
+// CLIENTS PAGE
+// ─────────────────────────────────────────────────
+function renderClients() {
+  const search = document.getElementById('cl-search').value.toLowerCase();
+  const sortBy = document.getElementById('cl-sort').value;
+  const ops = DB.getOps();
+  const clients = DB.getClients();
+
+  // Group ops by client
+  let groups = clients.map(c => {
+    const cOps = ops.filter(o => o.clientName === c.name);
+    return {
+      ...c,
+      ops: cOps,
+      total: cOps.reduce((s,o) => s + o.amount, 0),
+      count: cOps.length
+    };
+  }).filter(g => !search || g.name.toLowerCase().includes(search));
+
+  // Sort
+  if (sortBy === 'revenue') groups.sort((a,b) => b.total - a.total);
+  else if (sortBy === 'ops') groups.sort((a,b) => b.count - a.count);
+  else groups.sort((a,b) => a.name.localeCompare(b.name));
+
+  const el = document.getElementById('clients-list');
+
+  if (!groups.length) {
+    el.innerHTML = `<div class="empty"><div class="ico">👥</div><div>لا يوجد عملاء بعد</div></div>`;
+    return;
+  }
+
+  el.innerHTML = groups.map(g => `
+    <div class="client-card" id="cc-${g.id}">
+      <div class="client-card-header" onclick="toggleClient('${g.id}')">
+        <div class="client-name">${esc(g.name)}</div>
+        <div class="client-meta">
+          <span class="client-ops-count">${g.count} عملية</span>
+          <span class="client-total">${g.total.toFixed(0)} دت</span>
+          <span class="chevron">›</span>
+        </div>
+      </div>
+      <div class="sub-ops">
+        ${g.ops.length === 0
+          ? `<div style="padding:0.75rem 1rem;font-size:0.78rem;color:var(--muted)">لا توجد عمليات لهذا العميل</div>`
+          : g.ops.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(op => `
+          <div class="sub-op">
+            <div class="sub-op-line"></div>
+            <div class="sub-op-body">
+              <div class="sub-op-top">
+                <span class="sub-op-loc">${esc(op.loc)}</span>
+                <span class="sub-op-date">${fmt(op.date)}</span>
+              </div>
+              ${op.details ? `<div class="sub-op-detail">🔧 ${esc(op.details)}</div>` : ''}
+              ${op.notes ? `<div class="sub-op-detail" style="color:#64748b">📝 ${esc(op.notes)}</div>` : ''}
+              <div class="sub-op-footer">
+                <div style="display:flex;align-items:center;gap:0.4rem">
+                  ${badgeHTML(op.status)}
+                  <span class="sub-op-amount">${op.amount > 0 ? op.amount.toFixed(0)+' دت' : '—'}</span>
+                </div>
+                <div class="sub-op-actions">
+                  <button class="btn btn-sm btn-edit-sm" onclick="openEdit('${op.id}')">✏️</button>
+                  <button class="btn btn-sm btn-danger-sm" onclick="deleteOp('${op.id}')">🗑</button>
+                </div>
+              </div>
+            </div>
+          </div>`).join('')
+        }
+        <div style="padding:0.5rem 1rem 0.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.72rem;color:var(--muted)">المجموع المستلم</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:0.88rem;color:var(--green)">${g.total.toFixed(0)} دت</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleClient(id) {
+  document.getElementById('cc-' + id).classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────────
+// DELETE OPERATION
+// ─────────────────────────────────────────────────
+function deleteOp(id) {
+  if (!confirm('حذف هذه العملية؟')) return;
+  const ops = DB.getOps().filter(o => o.id !== id);
+  DB.saveOps(ops);
+  renderClients();
+  renderHome();
+  showToast('🗑 تم الحذف');
+}
+
+// ─────────────────────────────────────────────────
+// EDIT OPERATION
+// ─────────────────────────────────────────────────
+let editId = null;
+
+function openEdit(id) {
+  const op = DB.getOps().find(o => o.id === id);
+  if (!op) return;
+  editId = id;
+  document.getElementById('e-loc').value = op.loc === '—' ? '' : op.loc;
+  document.getElementById('e-details').value = op.details;
+  document.getElementById('e-amount').value = op.amount;
+  document.getElementById('e-date').value = op.date;
+  document.getElementById('e-status').value = op.status;
+  document.getElementById('e-notes').value = op.notes || '';
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function closeEdit() {
+  document.getElementById('edit-overlay').classList.remove('open');
+  editId = null;
+}
+
+function updateOp() {
+  if (!editId) return;
+  const ops = DB.getOps();
+  const idx = ops.findIndex(o => o.id === editId);
+  if (idx === -1) return;
+  ops[idx] = {
+    ...ops[idx],
+    loc: document.getElementById('e-loc').value.trim() || '—',
+    details: document.getElementById('e-details').value.trim(),
+    amount: parseFloat(document.getElementById('e-amount').value) || 0,
+    date: document.getElementById('e-date').value,
+    status: document.getElementById('e-status').value,
+    notes: document.getElementById('e-notes').value.trim()
+  };
+  DB.saveOps(ops);
+  closeEdit();
+  renderClients();
+  renderHome();
+  showToast('✏️ تم التحديث!');
+}
+
+document.getElementById('edit-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeEdit();
+});
+
+// ─────────────────────────────────────────────────
+// SETTINGS — CLIENT MANAGER
+// ─────────────────────────────────────────────────
+function renderClientManager() {
+  const clients = DB.getClients();
+  const el = document.getElementById('client-manager');
+  if (!clients.length) {
+    el.innerHTML = `<div style="font-size:0.78rem;color:var(--muted)">لا يوجد عملاء</div>`;
+    return;
+  }
+  el.innerHTML = clients.map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:0.82rem">${esc(c.name)}</span>
+      <button class="btn btn-sm btn-danger-sm" onclick="removeClient('${c.id}')">حذف</button>
+    </div>`).join('');
+}
+
+function addManualClient() {
+  const name = document.getElementById('manual-client').value.trim();
+  if (!name) return;
+  DB.addClient(name);
+  document.getElementById('manual-client').value = '';
+  renderClientManager();
+  showToast('✅ تمت إضافة العميل');
+}
+
+function removeClient(id) {
+  const client = DB.getClients().find(c => c.id === id);
+  if (!client) return;
+  if (!confirm(`حذف العميل "${client.name}"؟\nسيتم الإبقاء على عملياته في السجل.`)) return;
+  DB.removeClient(id);
+  renderClientManager();
+  showToast('🗑 تم حذف العميل');
+}
+
+// ─────────────────────────────────────────────────
+// EXPORT / IMPORT
+// ─────────────────────────────────────────────────
+function exportJSON() {
+  const data = { ops: DB.getOps(), clients: DB.getClients(), exported: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `securitrack-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  showToast('📦 تم تصدير النسخة الاحتياطية');
+}
+
+function exportCSV() {
+  const ops = DB.getOps();
+  const header = ['التاريخ','العميل','مكان العملية','التفاصيل','المبلغ (دت)','الحالة','ملاحظات'];
+  const rows = ops.map(o => [
+    o.date, o.clientName, o.loc, o.details, o.amount,
+    o.status === 'done' ? 'تمت' : o.status === 'progress' ? 'قيد التنفيذ' : 'مؤجلة',
+    o.notes
+  ].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `securitrack-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast('📊 تم التصدير');
+}
+
+function importJSON(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.ops) DB.saveOps(data.ops);
+      if (data.clients) DB.saveClients(data.clients);
+      showToast('📥 تم الاستيراد بنجاح!');
+      renderHome();
+      renderClientManager();
+    } catch { showToast('⚠️ ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function clearAll() {
+  if (!confirm('⚠️ هل أنت متأكد؟ سيتم حذف جميع البيانات نهائياً!')) return;
+  localStorage.removeItem(DB.KEY_OPS);
+  localStorage.removeItem(DB.KEY_CLIENTS);
+  showToast('🗑 تم مسح جميع البيانات');
+  renderHome();
+  renderClientManager();
+}
+
+// ─────────────────────────────────────────────────
+// PWA INSTALL
+// ─────────────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('install-dismissed')) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('install-banner').classList.remove('show');
+    showToast('🎉 تم تثبيت التطبيق!');
+  }
+  deferredPrompt = null;
+});
+
+function dismissBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('install-dismissed', '1');
+}
+
+// ─────────────────────────────────────────────────
+// SERVICE WORKER
+// ─────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ─────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────
+function badgeHTML(status) {
+  const map = { done:['b-done','✅ تمت'], progress:['b-prog','🔄 جارية'], delayed:['b-delay','⏸ مؤجلة'] };
+  const [cls,lbl] = map[status] || map.done;
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('ar-TN', { day:'2-digit', month:'short', year:'2-digit' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
